@@ -661,6 +661,7 @@ Everything `<MorphGrid>` takes except `cells`, `layout` and `renderCell`, plus:
 | `onRowsChange` | `(rows) => void` | | Makes headers editable. |
 | `sections` | `Section<V>[]` | | `{ id, title, rows }`, instead of `rows`. |
 | `onSectionsChange` | `(sections) => void` | | |
+| `onBoardChange` | `({ sections, rows, value }, { message }) => void` | | Structural edits (add, remove, resize or retype a row, add or remove a section) in **one** call with the rows and the slot assignment together. Use it when you keep both in one piece of state: with separate `onSectionsChange` and `onChange` callbacks, the second call can overwrite the first. When set, it replaces them for these edits. |
 | `editing` | `boolean` | `true` | Show the structure tools. |
 | `maxRows` | `number` | no limit | |
 | `makeRow` | `(offGrid, section) => { view, slots }` | first view, 2 slots | Rows added from the tools. |

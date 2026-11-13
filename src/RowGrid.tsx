@@ -49,6 +49,8 @@ export interface RowLabels {
   moveDown: string;
   drag: string;
   addRow: string;
+  insertRow: string;
+  slots: string;
   addSection: string;
   removeSection: string;
   sectionTitle: string;
@@ -67,6 +69,8 @@ const DEFAULT_ROW_LABELS: RowLabels = {
   moveDown: 'Move down',
   drag: 'Drag to move, or use the arrow keys',
   addRow: 'Add row',
+  insertRow: 'Add a row above',
+  slots: 'Slots in this row',
   addSection: 'Add section',
   removeSection: 'Remove section',
   sectionTitle: 'Section title',
@@ -173,12 +177,30 @@ export function Grip(props: HandleProps & { className?: string }) {
   );
 }
 
+const ICONS = {
+  up: 'M12 19V5M5 12l7-7 7 7',
+  down: 'M12 5v14M5 12l7 7 7-7',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
+  above: 'M12 21V9M6 15l6-6 6 6M5 4h14',
+};
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+// Every control has an icon, a tooltip and an accessible name; the destructive one is set apart and turns red.
 export function DefaultRowHeader<V extends string>(p: RowHeaderProps<V>) {
   return (
     <div className="mg-rowbar">
       {p.editable && <Grip {...p.handle} />}
       {p.editable ? (
-        <select className="mg-rowtype" aria-label={p.labels.type} value={p.row.view} onChange={(e) => p.setView(e.target.value as V)}>
+        <select className="mg-rowtype" aria-label={p.labels.type} title={p.labels.type} value={p.row.view} onChange={(e) => p.setView(e.target.value as V)}>
           {p.views.map((v) => (
             <option key={v} value={v}>{p.labelOf(v)}</option>
           ))}
@@ -186,16 +208,24 @@ export function DefaultRowHeader<V extends string>(p: RowHeaderProps<V>) {
       ) : (
         <span className="mg-rowtype">{p.labelOf(p.row.view)}</span>
       )}
-      <span className="mg-rowmeta">
-        {p.filled} of {p.row.slots}
-      </span>
+      {!p.editable && (
+        <span className="mg-rowmeta">
+          {p.filled} of {p.row.slots}
+        </span>
+      )}
       {p.editable && (
-        <span className="mg-rowtools">
-          <button type="button" aria-label={p.labels.moveUp} disabled={!p.canMoveUp} onClick={() => p.moveBy(-1)}>↑</button>
-          <button type="button" aria-label={p.labels.moveDown} disabled={!p.canMoveDown} onClick={() => p.moveBy(1)}>↓</button>
-          <button type="button" aria-label={p.labels.fewer} disabled={p.row.slots <= 1} onClick={() => p.setSlots(p.row.slots - 1)}>−</button>
-          <button type="button" aria-label={p.labels.more} disabled={p.row.slots >= p.maxSlots} onClick={() => p.setSlots(p.row.slots + 1)}>+</button>
-          <button type="button" aria-label={p.labels.remove} onClick={p.remove}>×</button>
+        <span className="mg-rowtools" role="toolbar" aria-label={p.labels.type}>
+          <span className="mg-stepper" role="group" aria-label={p.labels.slots} title={p.labels.slots}>
+            <button type="button" aria-label={p.labels.fewer} title={p.labels.fewer} disabled={p.row.slots <= 1} onClick={() => p.setSlots(p.row.slots - 1)}><Icon name="minus" /></button>
+            <output aria-live="polite">{p.row.slots}</output>
+            <button type="button" aria-label={p.labels.more} title={p.labels.more} disabled={p.row.slots >= p.maxSlots} onClick={() => p.setSlots(p.row.slots + 1)}><Icon name="plus" /></button>
+          </span>
+          <span className="mg-sep" aria-hidden />
+          {p.insertRow && <button type="button" className="mg-ico" aria-label={p.labels.insertRow} title={p.labels.insertRow} onClick={p.insertRow}><Icon name="above" /></button>}
+          <button type="button" className="mg-ico" aria-label={p.labels.moveUp} title={p.labels.moveUp} disabled={!p.canMoveUp} onClick={() => p.moveBy(-1)}><Icon name="up" /></button>
+          <button type="button" className="mg-ico" aria-label={p.labels.moveDown} title={p.labels.moveDown} disabled={!p.canMoveDown} onClick={() => p.moveBy(1)}><Icon name="down" /></button>
+          <span className="mg-sep" aria-hidden />
+          <button type="button" className="mg-ico mg-danger" aria-label={p.labels.remove} title={p.labels.remove} onClick={p.remove}><Icon name="trash" /></button>
         </span>
       )}
     </div>
@@ -210,6 +240,8 @@ export function DefaultSectionHeader<V extends string>(p: SectionHeaderProps<V>)
         <input
           className="mg-sectiontitle"
           aria-label={p.labels.sectionTitle}
+          title={p.labels.sectionTitle}
+          placeholder={p.labels.sectionTitle}
           value={p.section.title}
           maxLength={60}
           onChange={(e) => p.rename(e.target.value)}
@@ -221,11 +253,12 @@ export function DefaultSectionHeader<V extends string>(p: SectionHeaderProps<V>)
         {p.section.rows.length} row{p.section.rows.length === 1 ? '' : 's'} · {p.filled} of {p.slots}
       </span>
       {p.editable && (
-        <span className="mg-rowtools">
-          <button type="button" aria-label={p.labels.moveUp} disabled={!p.canMoveUp} onClick={() => p.moveBy(-1)}>↑</button>
-          <button type="button" aria-label={p.labels.moveDown} disabled={!p.canMoveDown} onClick={() => p.moveBy(1)}>↓</button>
+        <span className="mg-rowtools" role="toolbar" aria-label={p.labels.sectionTitle}>
           {p.addRow && <button type="button" className="mg-pill" onClick={p.addRow}>+ {p.labels.addRow}</button>}
-          {p.remove && <button type="button" aria-label={p.labels.removeSection} onClick={p.remove}>×</button>}
+          <span className="mg-sep" aria-hidden />
+          <button type="button" className="mg-ico" aria-label={p.labels.moveUp} title={p.labels.moveUp} disabled={!p.canMoveUp} onClick={() => p.moveBy(-1)}><Icon name="up" /></button>
+          <button type="button" className="mg-ico" aria-label={p.labels.moveDown} title={p.labels.moveDown} disabled={!p.canMoveDown} onClick={() => p.moveBy(1)}><Icon name="down" /></button>
+          {p.remove && <button type="button" className="mg-ico mg-danger" aria-label={p.labels.removeSection} title={p.labels.removeSection} onClick={p.remove}><Icon name="trash" /></button>}
         </span>
       )}
     </div>
@@ -249,6 +282,11 @@ export interface RowGridProps<T, V extends string = string>
   onRowsChange?: (rows: Row<V>[]) => void;
   sections?: Section<V>[];
   onSectionsChange?: (sections: Section<V>[]) => void;
+  // Structural edits (add, remove, resize or retype a row, add or remove a section) change the rows and which item sits
+  // in which slot at once. With this set they arrive as ONE call carrying both, so a parent that keeps the two in one
+  // piece of state can't have one half overwrite the other. Without it, onRowsChange/onSectionsChange and onChange are
+  // called one after the other, as before.
+  onBoardChange?: (next: { sections: Section<V>[]; rows: Row<V>[]; value: Assignment }, detail: { message: string }) => void;
   // Edit mode: shows the tools to add, remove, resize and reorder rows and sections. Items can always be
   // dragged between slots. Defaults to true, so a board with an onChange handler is editable as before.
   editing?: boolean;
@@ -273,7 +311,7 @@ type Lift = { kind: 'row' | 'section'; id: string };
 // slots; items move between rows by drag, keyboard or cycling, and redraw in the view of the row they land in.
 export function RowGrid<T, V extends string>(props: RowGridProps<T, V>) {
   const {
-    rows: flatRows, onRowsChange, sections: groupedSections, onSectionsChange, editing = true,
+    rows: flatRows, onRowsChange, sections: groupedSections, onSectionsChange, onBoardChange, editing = true,
     rowLayout: layoutOpts, viewOrder, maxSlots = 4, maxRows = Infinity, renderHeader, renderSection, renderSlot,
     renderFooter, fillSlot, makeRow, value, defaultValue, onChange, onAnnounce, rowLabels: _rowLabels, ...rest
   } = props;
@@ -321,7 +359,6 @@ export function RowGrid<T, V extends string>(props: RowGridProps<T, V>) {
     message: string,
     opts: { fill?: { row: Row<V>; cellId: string }[]; patch?: Record<string, string | null> } = {},
   ) => {
-    emit(next);
     const out: Record<string, string | null> = { ...pruneRows(current, allRows(next), itemIds), ...opts.patch };
     const left = [...offGrid];
     const added: string[] = [];
@@ -332,8 +369,16 @@ export function RowGrid<T, V extends string>(props: RowGridProps<T, V>) {
       out[cellId] = props.getItemId(item);
       added.push(itemLabel(item));
     }
-    const moves = diff(current, out);
-    if (moves.length) commit(out, { reason: 'rows', itemId: moves[0].itemId, moves });
+    const full = message + (added.length ? ` Added ${added.join(', ')}.` : '');
+    if (onBoardChange) {
+      // One call with the rows and the slots together, so neither can be lost to the other.
+      if (value === undefined) setInner(out);
+      onBoardChange({ sections: next, rows: allRows(next), value: out }, { message: full });
+    } else {
+      emit(next);
+      const moves = diff(current, out);
+      if (moves.length) commit(out, { reason: 'rows', itemId: moves[0].itemId, moves });
+    }
     if (message) say(message + (added.length ? ` Added ${added.join(', ')}.` : ''));
   };
   const mapRow = (id: string, f: (r: Row<V>) => Row<V>) => secs.map((s) => ({ ...s, rows: s.rows.map((r) => (r.id === id ? f(r) : r)) }));

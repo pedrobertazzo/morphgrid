@@ -382,6 +382,23 @@ input.mg-sectiontitle:focus { outline: none; border: 1px solid var(--mg-accent);
 .mg-rowtools button:disabled { opacity: 0.35; cursor: default; }
 .mg-rowtools button:focus-visible { outline: 2px solid var(--mg-accent); }
 
+/* Row and section tools: icon buttons with room to hit, a slot stepper, and the destructive action set apart */
+.mg-rowtools { gap: 6px; }
+.mg-rowtools button.mg-ico { display: inline-grid; place-items: center; width: 30px; min-width: 30px; height: 30px; padding: 0; }
+.mg-rowtools button.mg-ico svg { display: block; }
+.mg-stepper { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--mg-line); border-radius: 999px; background: color-mix(in srgb, var(--mg-surface) 80%, transparent); }
+.mg-stepper button { border: 0 !important; background: transparent !important; width: 28px; min-width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; }
+.mg-stepper output { min-width: 16px; text-align: center; font-size: 13px; font-weight: 650; color: var(--mg-ink); font-variant-numeric: tabular-nums; }
+.mg-sep { flex: none; width: 1px; height: 18px; margin: 0 2px; background: var(--mg-line); }
+.mg-rowtools button.mg-danger:hover:not(:disabled) { color: var(--mg-danger, #d93c4f); border-color: var(--mg-danger, #d93c4f); background: color-mix(in srgb, var(--mg-danger, #d93c4f) 10%, transparent); }
+.mg-rowtools button.mg-danger:focus-visible { outline-color: var(--mg-danger, #d93c4f); }
+/* The row's type reads as a control: a pill with an arrow, in the board's own text colour */
+.mg-editing select.mg-rowtype { padding: 4px 26px 4px 12px; border: 1px solid var(--mg-line); border-radius: 999px; background-color: color-mix(in srgb, var(--mg-surface) 80%, transparent); font-size: 14px; cursor: pointer; transition: border-color 0.15s; }
+.mg-editing select.mg-rowtype:hover { border-color: var(--mg-accent); }
+/* Menus open in the board's colours, so their text is readable on any theme */
+.mg-rows select, .mg-rows input { color-scheme: inherit; }
+.mg-rows select option, .mg-rows select optgroup { color: var(--mg-ink); background: var(--mg-surface); }
+
 .mg-grip {
   display: inline-grid;
   place-items: center;
