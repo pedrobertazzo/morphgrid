@@ -54,3 +54,9 @@ svg.pic { width: 100%; flex: 1; min-height: 0; }
 .tints i { flex: 1; border-radius: 6px; }
 .type { font-weight: 600; }
 .mg-cell[data-locked] { border: 1.5px dashed var(--mg-line); }
+.built { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
+.built h2 { margin: 0 0 6px; }
+.built p { color: var(--muted); margin: 0 0 12px; }
+.built ul { margin: 0 0 16px; padding-left: 20px; }
+.built li { margin: 4px 0; }
+.built a { color: var(--accent); font-weight: 600; }
