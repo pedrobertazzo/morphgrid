@@ -10,6 +10,22 @@ It started as a running dashboard, but nothing in it is about dashboards. The de
 - **A color board.** Uses named grid areas, has more colors than cells, a locked cell, and a cell that only accepts light colors.
 - **A book spread.** Passages of text, some with illustrations, are set as a chapter opener, a column, a full plate, a pull quote or a margin note. An info drawer shows more about each one.
 
+## Built with morphgrid
+
+Live sites running on the library. Open one and drag the cards around.
+
+| Site | What it shows |
+| --- | --- |
+| [steam.morphgrid.io](https://steam.morphgrid.io) | Steam profile stats: playtime, backlog, rarest achievements and library value |
+| [xbox.morphgrid.io](https://xbox.morphgrid.io) | Xbox gamerscore, achievements and play time for any public gamertag |
+| [psn.morphgrid.io](https://psn.morphgrid.io) | PlayStation trophies, platinums and the games behind them |
+| [lol.morphgrid.io](https://lol.morphgrid.io) | League of Legends rank, champions and mastery for any summoner |
+| [chess.morphgrid.io](https://chess.morphgrid.io) | Chess.com and Lichess ratings, openings and results |
+| [twitch.morphgrid.io](https://twitch.morphgrid.io) | What Twitch is watching right now, refreshed every minute |
+| [football.morphgrid.io](https://football.morphgrid.io) | Football tables, results and scorers |
+
+[morphgrid.io](https://morphgrid.io) is a no-code builder on the same engine: drop in a spreadsheet, PDF or CSV and get a board. More at [morphgrid.io/examples](https://morphgrid.io/examples).
+
 ---
 
 ## Contents
